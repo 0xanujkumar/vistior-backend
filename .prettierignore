@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+vendor/
+
+# Build outputs
+dist/
+build/
+*.min.js
+
+# Migrations
+migrations/
+
+# Public assets
+public/
+
+# Environment and config
+.env
+.env.*
+serviceaccount.json
+
+# Logs
+logs/
+*.log
+
+# Coverage
+coverage/
+
+# Other
+*.lock
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+envWriter.js
+logs/
