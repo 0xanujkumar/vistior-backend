@@ -17,4 +17,4 @@ log() {
 }
 
 log "Starting Node.js server..."
-exec node ./app/server.js
+exec npm start
