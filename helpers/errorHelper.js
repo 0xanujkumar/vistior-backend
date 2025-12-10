@@ -23,4 +23,9 @@ module.exports = {
         new ServiceError("invalidOrMissingField", `Please check, the field ${fieldName} is either missing or invalid`),
     validationFailed: (details) => new ServiceError("validationFailed", `Validation failed: ${details}`),
     invalidCredentials: new ServiceError("invalidCredentials", "The provided credentials are incorrect."),
+    invalidEmployeeCode: new ServiceError("invalidEmployeeCode", "The provided employee code is invalid."),
+    visitorAndRegisteredBySame: new ServiceError(
+        "visitorAndRegisteredBySame",
+        "Employees cannot register themselves as visitors by their own"
+    ),
 };

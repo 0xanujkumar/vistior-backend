@@ -4,29 +4,62 @@ const centralLogger = require("../config/logs-config");
 
 module.exports = class RequestBodyValidator {
     static loginSchema = Joi.object({
-        username: Joi.string()
-            .trim()
-            .min(3)
-            .max(50)
-            .pattern(/^[a-zA-Z0-9_.-]+$/)
-            .required()
-            .label("username")
+        username: Joi.string().trim().required().label("username"),
+        password: Joi.string().trim().required().label("password"),
+    });
+
+    static visitorRequestSchema = Joi.object({
+        visitorType: Joi.string().valid("internal", "external").required().label("visitorType"),
+        employeeCode: Joi.string()
+            .pattern(/^\d{1,10}$/) // only digits, max 10
+            .when("visitorType", {
+                is: "internal",
+                then: Joi.required().label("employeeCode"),
+                otherwise: Joi.forbidden(),
+            })
             .messages({
-                "string.pattern.base": "username can only contain letters, numbers, dots, hyphens and underscores",
-                "string.min": "username must be at least 3 characters long",
-                "string.max": "username cannot exceed 50 characters",
+                "string.pattern.base": "employeeCode must be a valid numeric code (up to 10 digits)",
+                "any.required": "employeeCode is required for internal visitors",
+                "any.unknown": "employeeCode is not allowed for external visitors",
             }),
-        password: Joi.string()
-            .min(8)
-            .max(128)
-            .pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]/)
+        visitType: Joi.string().valid("business", "personal").required().label("visitType"),
+        firstName: Joi.string().max(100).required().label("firstName"),
+        lastName: Joi.string().max(100).required().label("lastName"),
+        phoneNo: Joi.string()
+            .pattern(/^(?:\+91[-\s]?)?(?:0)?([6-9]\d{9})$/)
             .required()
-            .label("password")
+            .label("phoneNo")
             .messages({
-                "string.pattern.base":
-                    "password must contain at least one uppercase letter, one lowercase letter, one number and one special character",
-                "string.min": "password must be at least 8 characters long",
-                "string.max": "password cannot exceed 128 characters",
+                "string.pattern.base": "phoneNo must be a valid phone number",
+            }),
+        governmentId: Joi.string()
+            .trim()
+            .pattern(/^[A-Z0-9]+$/)
+            .required()
+            .label("governmentId"),
+        visitDuration: Joi.string()
+            .pattern(/^(?:[1-9]|[1-9][0-9]|[12][0-9]{2}|3[0-5][0-9]|36[0-5])$/) // 1–365
+            .required()
+            .label("visitDuration")
+            .messages({
+                "string.pattern.base": "visitDuration must be a number between 1 and 365",
+            }),
+        visitPurpose: Joi.string().max(500).required().label("visitPurpose"),
+        department: Joi.string().max(100).required().label("department"),
+        personToMeet: Joi.string().max(100).optional().label("personToMeet"),
+        officeId: Joi.number().integer().optional().label("officeId"),
+        registerdBy: Joi.string().valid("self", "employee").required().label("registerdBy"),
+        registerdByEmployeeCode: Joi.string()
+            .pattern(/^\d{1,10}$/)
+            .when("registerdBy", {
+                is: "employee",
+                then: Joi.required().label("registerdByEmployeeCode"),
+                otherwise: Joi.forbidden(),
+            })
+            .messages({
+                "string.pattern.base": "registerdByEmployeeCode must be a valid numeric code (up to 10 digits)",
+                "any.required": "registerdByEmployeeCode is required when registered by employee",
+                "any.unknown": "registerdByEmployeeCode is not allowed when registered by self",
             }),
     });
 
@@ -76,5 +109,9 @@ module.exports = class RequestBodyValidator {
 
     validateLogin(req) {
         return this.validateRequestBody(req, RequestBodyValidator.loginSchema);
+    }
+
+    validateVisitorRequest(req) {
+        return this.validateRequestBody(req, RequestBodyValidator.visitorRequestSchema);
     }
 };

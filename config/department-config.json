@@ -1,0 +1,202 @@
+[
+    {
+        "departmentCode": "1",
+        "departmentName": "Human Resource",
+        "activeStatus": "1"
+    },
+    {
+        "departmentCode": "10",
+        "departmentName": "Customer Relationship Management",
+        "activeStatus": "1"
+    },
+    {
+        "departmentCode": "11",
+        "departmentName": "Administration",
+        "activeStatus": "1"
+    },
+    {
+        "departmentCode": "12",
+        "departmentName": "Compliance And Legal",
+        "activeStatus": "1"
+    },
+    {
+        "departmentCode": "13",
+        "departmentName": "MIS And Analytics",
+        "activeStatus": "1"
+    },
+    {
+        "departmentCode": "14",
+        "departmentName": "Training",
+        "activeStatus": "1"
+    },
+    {
+        "departmentCode": "15",
+        "departmentName": "Central Monitoring Unit",
+        "activeStatus": "1"
+    },
+    {
+        "departmentCode": "16",
+        "departmentName": "Credit Plus Product",
+        "activeStatus": "1"
+    },
+    {
+        "departmentCode": "17",
+        "departmentName": "Facilities and Front Office",
+        "activeStatus": "1"
+    },
+    {
+        "departmentCode": "18",
+        "departmentName": "Admin - Front Office",
+        "activeStatus": "1"
+    },
+    {
+        "departmentCode": "19",
+        "departmentName": "Corporate Social Responsibility",
+        "activeStatus": "1"
+    },
+    {
+        "departmentCode": "2",
+        "departmentName": "Product Process & Policies",
+        "activeStatus": "1"
+    },
+    {
+        "departmentCode": "20",
+        "departmentName": "Fraud Monitoring Unit",
+        "activeStatus": "1"
+    },
+    {
+        "departmentCode": "21",
+        "departmentName": "Legal, Disciplinary and Separation Department",
+        "activeStatus": "1"
+    },
+    {
+        "departmentCode": "22",
+        "departmentName": "Insurance",
+        "activeStatus": "1"
+    },
+    {
+        "departmentCode": "23",
+        "departmentName": "Corporate Strategy & Communications",
+        "activeStatus": "1"
+    },
+    {
+        "departmentCode": "24",
+        "departmentName": "Central Operations Management",
+        "activeStatus": "1"
+    },
+    {
+        "departmentCode": "25",
+        "departmentName": "Insurance & Risk",
+        "activeStatus": "1"
+    },
+    {
+        "departmentCode": "26",
+        "departmentName": "Administration & Facilities",
+        "activeStatus": "1"
+    },
+    {
+        "departmentCode": "27",
+        "departmentName": "Risk,Supervision and Monitoring",
+        "activeStatus": "1"
+    },
+    {
+        "departmentCode": "28",
+        "departmentName": "Collections",
+        "activeStatus": "1"
+    },
+    {
+        "departmentCode": "29",
+        "departmentName": "Social Performance Management",
+        "activeStatus": "1"
+    },
+    {
+        "departmentCode": "3",
+        "departmentName": "Operations",
+        "activeStatus": "1"
+    },
+    {
+        "departmentCode": "30",
+        "departmentName": "Branch Credit Operations",
+        "activeStatus": "1"
+    },
+    {
+        "departmentCode": "31",
+        "departmentName": "Learning and development",
+        "activeStatus": "1"
+    },
+    {
+        "departmentCode": "32",
+        "departmentName": "Central Grievance Redressal Unit",
+        "activeStatus": "1"
+    },
+    {
+        "departmentCode": "33",
+        "departmentName": "Planning and Business Control",
+        "activeStatus": "0"
+    },
+    {
+        "departmentCode": "34",
+        "departmentName": "Credit - JLG",
+        "activeStatus": "1"
+    },
+    {
+        "departmentCode": "35",
+        "departmentName": "Credit - Secured Loans",
+        "activeStatus": "1"
+    },
+    {
+        "departmentCode": "36",
+        "departmentName": "Planning and Business Control Unit",
+        "activeStatus": "1"
+    },
+    {
+        "departmentCode": "37",
+        "departmentName": "Risk",
+        "activeStatus": "1"
+    },
+    {
+        "departmentCode": "38",
+        "departmentName": "Customer Support",
+        "activeStatus": "1"
+    },
+    {
+        "departmentCode": "39",
+        "departmentName": "Risk Monitoring Unit",
+        "activeStatus": "1"
+    },
+    {
+        "departmentCode": "4",
+        "departmentName": "Credit",
+        "activeStatus": "1"
+    },
+    {
+        "departmentCode": "40",
+        "departmentName": "Digital customer communication",
+        "activeStatus": "1"
+    },
+    {
+        "departmentCode": "5",
+        "departmentName": "Accounts And Finance",
+        "activeStatus": "1"
+    },
+    {
+        "departmentCode": "6",
+        "departmentName": "Internal Audit And Control",
+        "activeStatus": "1"
+    },
+    {
+        "departmentCode": "7",
+        "departmentName": "Supervision & Vigilance",
+        "activeStatus": "1"
+    },
+    {
+        "departmentCode": "8",
+        "departmentName": "Information Technology",
+        "activeStatus": "1"
+    },
+    {
+        "departmentCode": "9",
+        "departmentName": "Finance",
+        "activeStatus": "1"
+    }
+]

@@ -4,14 +4,27 @@ const sequelizeOp = Sequelize.Op;
 const sequelizeFn = Sequelize.fn;
 const sequelizeCol = Sequelize.col;
 const usersTable = require("../models").users;
+const visitorRequestsTable = require("../models").visitorRequests;
 
 const error = require("../helpers/errorHelper");
 const centralLogger = require("../config/logs-config");
 
 const AuthRepo = require("./auth");
+const VisitorRepo = require("./visitor");
 
 const authRepo = new AuthRepo(usersTable, sequelize, sequelizeOp, sequelizeFn, sequelizeCol, error, centralLogger);
+const visitorRepo = new VisitorRepo(
+    visitorRequestsTable,
+    usersTable,
+    sequelize,
+    sequelizeOp,
+    sequelizeFn,
+    sequelizeCol,
+    error,
+    centralLogger
+);
 
 module.exports = {
     authRepo,
+    visitorRepo,
 };
