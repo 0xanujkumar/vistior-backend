@@ -17,6 +17,7 @@ module.exports = {
         employee: "employee",
     },
     visitorRequestStatusArray: ["PENDING", "APPROVED", "REJECTED"],
+    appHash: process.env.APP_HASH,
 
     // Hrone API Config
     hroneConfig: {
@@ -25,5 +26,14 @@ module.exports = {
         apiKey: process.env.HRONE_API_KEY,
         subscriptionKey: process.env.HRONE_SUBSCRIPTION_KEY,
         userId: process.env.HRONE_USER_ID,
+    },
+
+    // Onextel API Config
+    onextelConfig: {
+        apiURL: process.env.ONEXTEL_API_URL,
+        apiKey: process.env.ONEXTEL_API_KEY,
+        sourceAddress: process.env.ONEXTEL_SOURCE_ADDRESS,
+        smsEntityId: process.env.ONEXTEL_SMS_ENTITY_ID,
+        smsDltTemplateId: process.env.ONEXTEL_SMS_DLT_TEMPL_ID,
     },
 };

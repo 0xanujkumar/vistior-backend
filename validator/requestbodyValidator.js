@@ -63,6 +63,16 @@ module.exports = class RequestBodyValidator {
             }),
     });
 
+    static otpSchema = Joi.object({
+        phoneNo: Joi.string()
+            .pattern(/^(?:\+91[-\s]?)?(?:0)?([6-9]\d{9})$/)
+            .required()
+            .label("phoneNo")
+            .messages({
+                "string.pattern.base": "phoneNo must be a valid phone number",
+            }),
+    });
+
     validateRequestBody(req, schema, options = { abortEarly: false, stripUnknown: true, convert: true }) {
         try {
             if (!req || !req.body) {
@@ -113,5 +123,9 @@ module.exports = class RequestBodyValidator {
 
     validateVisitorRequest(req) {
         return this.validateRequestBody(req, RequestBodyValidator.visitorRequestSchema);
+    }
+
+    validateSendOtp(req) {
+        return this.validateRequestBody(req, RequestBodyValidator.otpSchema);
     }
 };

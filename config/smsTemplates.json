@@ -1,0 +1,10 @@
+{
+    "en": {
+        "loginOTPMessage": {
+            "message": "{#var#} is the OTP to login into your MIDLAND account and valid for {#var#} mins. We don't ask for your OTP/Bank info. Don't share it with anyone. -Midland microfin",
+            "templateID": "1107170892222038176",
+            "senderID": "MMFLTD",
+            "templateName": "App Login OTP"
+        }
+    }
+}

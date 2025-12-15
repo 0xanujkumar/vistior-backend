@@ -28,7 +28,11 @@ module.exports = class VisitorService {
                     throw this.error.invalidEmployeeCode;
                 }
             }
-            if (visitorData.employeeCode && visitorData.registerdByEmployeeCode && visitorData.employeeCode === visitorData.registerdByEmployeeCode) {
+            if (
+                visitorData.employeeCode &&
+                visitorData.registerdByEmployeeCode &&
+                visitorData.employeeCode === visitorData.registerdByEmployeeCode
+            ) {
                 throw this.error.visitorAndRegisteredBySame;
             }
             const requestedBy =

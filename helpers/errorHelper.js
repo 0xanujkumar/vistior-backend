@@ -28,4 +28,6 @@ module.exports = {
         "visitorAndRegisteredBySame",
         "Employees cannot register themselves as visitors by their own"
     ),
+    otpMustBeNumber: new ServiceError("otpMustBeNumber", "The OTP must be a numeric value."),
+    invalidOtp: new ServiceError("invalidOtp", "The provided OTP is invalid or has expired."),
 };
