@@ -14,6 +14,7 @@ const centralLogger = require("../config/logs-config");
 
 const AuthRepo = require("./auth");
 const VisitorRepo = require("./visitor");
+const AdminRepo = require("./admin");
 
 const authRepo = new AuthRepo(
     usersTable,
@@ -38,7 +39,20 @@ const visitorRepo = new VisitorRepo(
     officesTable
 );
 
+const adminRepo = new AdminRepo(
+    officesTable,
+    guestHousesTable,
+    usersTable,
+    sequelize,
+    sequelizeOp,
+    sequelizeFn,
+    sequelizeCol,
+    error,
+    centralLogger
+);
+
 module.exports = {
     authRepo,
     visitorRepo,
+    adminRepo,
 };

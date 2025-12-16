@@ -29,6 +29,7 @@ module.exports = class VisitorService {
                 ...visitorData,
                 requestedBy,
                 status,
+                isVerified: true,
             });
             return newVisitorRequest;
         } catch (err) {

@@ -73,6 +73,12 @@ module.exports = class RequestBodyValidator {
             }),
     });
 
+    static buildingSchema = Joi.object({
+        buildingType: Joi.string().valid("guestHouses", "offices").required().label("buildingType"),
+        name: Joi.string().max(200).required().label("name"),
+        address: Joi.string().max(500).required().label("address"),
+    });
+
     validateRequestBody(req, schema, options = { abortEarly: false, stripUnknown: true, convert: true }) {
         try {
             if (!req || !req.body) {
@@ -127,5 +133,9 @@ module.exports = class RequestBodyValidator {
 
     validateSendOtp(req) {
         return this.validateRequestBody(req, RequestBodyValidator.otpSchema);
+    }
+
+    validateBuildingRequest(req) {
+        return this.validateRequestBody(req, RequestBodyValidator.buildingSchema);
     }
 };

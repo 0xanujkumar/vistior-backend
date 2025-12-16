@@ -9,11 +9,13 @@ const generalConfig = require("../config/general-config");
 const hroneHelper = require("../helpers/external/hroneHelper");
 const SMSHelper = require("../helpers/smsHelper");
 const smsHelper = new SMSHelper();
+const departments = require("../config/department-config.json");
 
-const { authRepo, visitorRepo } = require("../repository");
+const { authRepo, visitorRepo, adminRepo } = require("../repository");
 
 const AuthService = require("./auth");
 const VisitorService = require("./visitor");
+const AdminService = require("./admin");
 
 const authService = new AuthService(
     authRepo,
@@ -38,7 +40,20 @@ const visitorService = new VisitorService(
     visitorRepo
 );
 
+const adminService = new AdminService(
+    sequelize,
+    seqTransaction,
+    Sequelize,
+    error,
+    centralLogger,
+    generalConfig,
+    visitorRepo,
+    departments,
+    adminRepo
+);
+
 module.exports = {
     authService,
     visitorService,
+    adminService,
 };
