@@ -9,7 +9,8 @@ module.exports = class VisitorService {
         error,
         centralLogger,
         guestHousesTable,
-        officesTable
+        officesTable,
+        commentsTable
     ) {
         this.visitorRequestsTable = visitorRequestsTable;
         this.usersTable = usersTable;
@@ -21,6 +22,7 @@ module.exports = class VisitorService {
         this.centralLogger = centralLogger;
         this.guestHousesTable = guestHousesTable;
         this.officesTable = officesTable;
+        this.commentsTable = commentsTable;
     }
 
     createVisitorRequest = async (visitorData, requestedBy, status) => {
@@ -58,6 +60,66 @@ module.exports = class VisitorService {
             });
             return { count, rows };
         } catch (err) {
+            this.centralLogger.error("REPO DEBUG: ", err);
+            throw err;
+        }
+    };
+
+    getGuestHouseById = async (guestHouseId) => {
+        try {
+            await this.guestHousesTable.findOne({
+                where: { id: guestHouseId },
+            });
+        } catch (err) {
+            this.centralLogger.error("REPO DEBUG: ", err);
+            throw err;
+        }
+    };
+
+    getVisitorRequestById = async (visitorId) => {
+        try {
+            const visitorRequest = await this.visitorRequestsTable.findOne({
+                where: { id: visitorId },
+                raw: true,
+            });
+            return visitorRequest;
+        } catch (err) {
+            this.centralLogger.error("REPO DEBUG: ", err);
+            throw err;
+        }
+    };
+
+    addVisitorComment = async (commentData, actionTakenBy) => {
+        const transaction = await this.sequelize.transaction();
+        try {
+            const { visitorId, status, comment, guestHouseId } = commentData;
+
+            const updateData = {
+                status,
+                approvedById: actionTakenBy,
+            };
+
+            if (guestHouseId) {
+                updateData.guestHouseId = guestHouseId;
+                updateData.isGuestHouseProvided = true;
+            }
+            await this.visitorRequestsTable.update(updateData, {
+                where: { id: visitorId },
+                transaction,
+            });
+            const newComment = await this.commentsTable.create(
+                {
+                    visitorId,
+                    comment,
+                    userId: actionTakenBy,
+                },
+                { transaction }
+            );
+
+            await transaction.commit();
+            return newComment;
+        } catch (err) {
+            await transaction.rollback();
             this.centralLogger.error("REPO DEBUG: ", err);
             throw err;
         }

@@ -8,6 +8,7 @@ const visitorRequestsTable = require("../models").visitorRequests;
 const otpsTable = require("../models").otps;
 const guestHousesTable = require("../models").guestHouses;
 const officesTable = require("../models").offices;
+const commentsTable = require("../models").comments;
 
 const error = require("../helpers/errorHelper");
 const centralLogger = require("../config/logs-config");
@@ -36,7 +37,8 @@ const visitorRepo = new VisitorRepo(
     error,
     centralLogger,
     guestHousesTable,
-    officesTable
+    officesTable,
+    commentsTable
 );
 
 const adminRepo = new AdminRepo(

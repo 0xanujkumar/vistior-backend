@@ -80,7 +80,7 @@ module.exports = class AuthService {
             return {
                 success: true,
                 message: "OTP verified successfully",
-                data: {},
+                data: null,
             };
         } catch (err) {
             this.centralLogger.error(err);

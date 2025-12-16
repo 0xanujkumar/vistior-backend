@@ -103,4 +103,38 @@ module.exports = class VisitorService {
             }
         }
     };
+
+    addVisitorComment = async (commentData, actionTakenBy) => {
+        try {
+            if (commentData.guestHouseId != null && commentData.guestHouseId !== undefined) {
+                const isValidGuestHouse = await this.visitorRepo.getGuestHouseById(commentData.guestHouseId);
+                if (!isValidGuestHouse) {
+                    throw this.error.invalidGuestHouseId;
+                }
+            }
+            const visitorId = parseInt(commentData.visitorId.replace("MV", ""));
+            commentData.visitorId = visitorId;
+            let visitorRequest = await this.visitorRepo.getVisitorRequestById(visitorId);
+            if (!visitorRequest) {
+                throw this.error.visitorRequestNotFound;
+            }
+            if (this.generalConfig.visitorRequestStatusArray.slice(-2).includes(visitorRequest.status)) {
+                throw this.error.visitorRequestAlreadyCompleted;
+            }
+            await this.visitorRepo.addVisitorComment(commentData, actionTakenBy);
+
+            return {
+                success: true,
+                message: "Visitor comment added successfully",
+                data: null,
+            };
+        } catch (err) {
+            this.centralLogger.error(err);
+            if (err instanceof this.error.ServiceError) {
+                return err.getJSONError();
+            } else {
+                return this.error.unexpectedError.getJSONError();
+            }
+        }
+    };
 };

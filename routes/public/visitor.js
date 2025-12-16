@@ -55,4 +55,27 @@ router.get("/visitor-requests/:page/:pageSize", passport.authenticate("user-Auth
         }
     });
 
+router.post("/visitor-request-action", passport.authenticate("user-Auth", { session: false }),
+    async (req, res) => {
+        try {
+            const validatedBody = requestBodyValidator.validateVisitorComment(req);
+            const actionTakenBy = req.user.userId;;
+            if (validatedBody.errorCode) {
+                return res.status(400).send(validatedBody);
+            }
+            const response = await visitorService.addVisitorComment(validatedBody, actionTakenBy);
+            if (response.errorCode) {
+                return res.status(400).send(response);
+            }
+            res.status(200).send(response);
+        } catch (err) {
+            centralLogger.error(err);
+            if (err instanceof error.ServiceError) {
+                return res.status(400).send(err.getJSONError());
+            }
+            res.status(400);
+            res.send(error.unexpectedError.getJSONError());
+        }
+    });
+
 module.exports = router;

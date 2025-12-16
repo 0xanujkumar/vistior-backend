@@ -35,4 +35,10 @@ module.exports = {
         "invalidPageSize",
         "The page size must be a positive integer and not exceed the maximum limit of 100."
     ),
+    invalidGuestHouseId: new ServiceError("invalidGuestHouseId", "The provided guest house ID is invalid."),
+    visitorRequestNotFound: new ServiceError("visitorRequestNotFound", "The specified visitor request does not exist."),
+    visitorRequestAlreadyCompleted: new ServiceError(
+        "visitorRequestAlreadyCompleted",
+        "This visitor request has already been processed and cannot be modified."
+    ),
 };

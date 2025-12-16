@@ -12,6 +12,12 @@ module.exports = (sequelize, DataTypes) => {
     }
     visitorRequests.init(
         {
+            id: {
+                type: DataTypes.INTEGER,
+                autoIncrement: true,
+                primaryKey: true,
+                allowNull: false,
+            },
             visitorType: {
                 type: DataTypes.STRING,
                 allowNull: false,

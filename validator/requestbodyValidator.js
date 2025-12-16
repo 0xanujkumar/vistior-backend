@@ -79,6 +79,28 @@ module.exports = class RequestBodyValidator {
         address: Joi.string().max(500).required().label("address"),
     });
 
+    static visitorCommentSchema = Joi.object({
+        visitorId: Joi.string()
+            .pattern(/^MV\d+$/)
+            .required()
+            .label("visitorId")
+            .messages({
+                "string.pattern.base": "visitorId must start with 'MV' followed by digits",
+            }),
+        status: Joi.string().valid("APPROVED", "REJECTED").required().label("status"),
+        comment: Joi.string().max(250).required().label("comment"),
+        guestHouseId: Joi.number()
+            .integer()
+            .when("status", {
+                is: "APPROVED",
+                then: Joi.optional().label("guestHouseId"),
+                otherwise: Joi.forbidden(),
+            })
+            .messages({
+                "any.unknown": "guestHouseId is not allowed when status is REJECTED",
+            }),
+    });
+
     validateRequestBody(req, schema, options = { abortEarly: false, stripUnknown: true, convert: true }) {
         try {
             if (!req || !req.body) {
@@ -137,5 +159,9 @@ module.exports = class RequestBodyValidator {
 
     validateBuildingRequest(req) {
         return this.validateRequestBody(req, RequestBodyValidator.buildingSchema);
+    }
+
+    validateVisitorComment(req) {
+        return this.validateRequestBody(req, RequestBodyValidator.visitorCommentSchema);
     }
 };

@@ -45,7 +45,7 @@ module.exports = class AdminService {
             return {
                 success: true,
                 message: "Building created successfully",
-                data: {},
+                data: null,
             };
         } catch (err) {
             this.centralLogger.error(err);
