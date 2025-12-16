@@ -7,7 +7,9 @@ module.exports = class VisitorService {
         sequelizeFn,
         sequelizeCol,
         error,
-        centralLogger
+        centralLogger,
+        guestHousesTable,
+        officesTable
     ) {
         this.visitorRequestsTable = visitorRequestsTable;
         this.usersTable = usersTable;
@@ -17,6 +19,8 @@ module.exports = class VisitorService {
         this.sequelizeCol = sequelizeCol;
         this.error = error;
         this.centralLogger = centralLogger;
+        this.guestHousesTable = guestHousesTable;
+        this.officesTable = officesTable;
     }
 
     createVisitorRequest = async (visitorData, requestedBy, status) => {
@@ -27,6 +31,31 @@ module.exports = class VisitorService {
                 status,
             });
             return newVisitorRequest;
+        } catch (err) {
+            this.centralLogger.error("REPO DEBUG: ", err);
+            throw err;
+        }
+    };
+
+    getVisitorRequests = async (skipData, pageSize) => {
+        try {
+            const { count, rows } = await this.visitorRequestsTable.findAndCountAll({
+                offset: skipData,
+                limit: pageSize,
+                include: [
+                    {
+                        model: this.officesTable,
+                        attributes: ["id", "name"],
+                    },
+                    {
+                        model: this.guestHousesTable,
+                        attributes: ["id", "name"],
+                    },
+                ],
+                order: [["createdAt", "DESC"]],
+                raw: true,
+            });
+            return { count, rows };
         } catch (err) {
             this.centralLogger.error("REPO DEBUG: ", err);
             throw err;

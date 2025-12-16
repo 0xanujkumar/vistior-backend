@@ -62,4 +62,45 @@ module.exports = class VisitorService {
             }
         }
     };
+
+    getVisitorRequests = async (skipData, pageSize) => {
+        try {
+            const { rows, count } = await this.visitorRepo.getVisitorRequests(skipData, pageSize);
+            const formattedRows = rows.map((row) => ({
+                visitorId: `MV${row.id}`,
+                visitType: row.visitType,
+                visitorType: row.visitorType,
+                visitorName: row.firstName + " " + row.lastName,
+                phoneNo: row.phoneNo,
+                governmentId: row.governmentId,
+                purposeOfVisit: row.visitPurpose,
+                departmentToVisit: row.department,
+                personToMeet: row.personToMeet,
+                visitDuration: row.visitDuration,
+                isVerified: row.isVerified,
+                officeToVisit: row["office.id"] ? { id: row["office.id"], name: row["office.name"] } : null,
+                isGuestHouseProvided: row.isGuestHouseProvided,
+                guestHouse: row["guestHouse.id"] ? { id: row["guestHouse.id"], name: row["guestHouse.name"] } : null,
+                status: row.status,
+                requestedBy: row.requestedBy,
+                approvedById: row.approvedById,
+                createdAt: row.createdAt,
+            }));
+            return {
+                success: true,
+                message: "Visitor requests fetched successfully",
+                data: {
+                    totalRecords: count,
+                    visitorRequests: formattedRows,
+                },
+            };
+        } catch (err) {
+            this.centralLogger.error(err);
+            if (err instanceof this.error.ServiceError) {
+                return err.getJSONError();
+            } else {
+                return this.error.unexpectedError.getJSONError();
+            }
+        }
+    };
 };

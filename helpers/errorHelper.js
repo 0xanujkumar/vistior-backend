@@ -30,4 +30,9 @@ module.exports = {
     ),
     otpMustBeNumber: new ServiceError("otpMustBeNumber", "The OTP must be a numeric value."),
     invalidOtp: new ServiceError("invalidOtp", "The provided OTP is invalid or has expired."),
+    invalidPage: new ServiceError("invalidPage", "The page number must be a positive integer."),
+    invalidPageSize: new ServiceError(
+        "invalidPageSize",
+        "The page size must be a positive integer and not exceed the maximum limit of 100."
+    ),
 };

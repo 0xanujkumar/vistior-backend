@@ -1,10 +1,12 @@
 const express = require("express");
 const router = express.Router();
 const passport = require("passport");
+const { userAuth } = require("../../config/passport-config");
 const error = require("../../helpers/errorHelper");
 const centralLogger = require("../../config/logs-config");
 const { requestBodyValidator } = require("../../validator");
 const { visitorService } = require("../../services");
+userAuth(passport);
 
 router.post("/visitor-request", async (req, res) => {
     try {
@@ -26,5 +28,31 @@ router.post("/visitor-request", async (req, res) => {
         res.send(error.unexpectedError.getJSONError());
     }
 });
+
+router.get("/visitor-requests/:page/:pageSize", passport.authenticate("user-Auth", { session: false }),
+    async (req, res) => {
+        try {
+            const page = parseInt(req.params.page);
+            const pageSize = parseInt(req.params.pageSize);
+
+            if (!Number.isInteger(page) || page <= 0) throw error.invalidPage;
+            if (!Number.isInteger(pageSize) || pageSize <= 0 || pageSize > 100) throw error.invalidPageSize;
+
+            let skipData = (page - 1) * pageSize;
+
+            const response = await visitorService.getVisitorRequests(skipData, pageSize);
+            if (response.errorCode) {
+                return res.status(400).send(response);
+            }
+            res.status(200).send(response);
+        } catch (err) {
+            centralLogger.error(err);
+            if (err instanceof error.ServiceError) {
+                return res.status(400).send(err.getJSONError());
+            }
+            res.status(400);
+            res.send(error.unexpectedError.getJSONError());
+        }
+    });
 
 module.exports = router;

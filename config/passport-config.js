@@ -1,15 +1,13 @@
 const Strategy = require("passport-jwt").Strategy;
 const ExtractJwt = require("passport-jwt").ExtractJwt;
 const generalConfigs = require("./general-config");
-// Add logging library (e.g., winston, pino)
 // const logger = require('./logger');
 
 const userJwtOptions = {
     jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
     secretOrKey: generalConfigs.jwtSecretKey,
-    // Add these for production
-    algorithms: ["HS256"], // Specify allowed algorithms
-    ignoreExpiration: false, // Ensure tokens expire
+    algorithms: ["HS256"],
+    ignoreExpiration: false,
 };
 
 function userAuth(passport, userRepository) {
@@ -17,23 +15,23 @@ function userAuth(passport, userRepository) {
         "user-Auth",
         new Strategy(userJwtOptions, async function (jwt_payload, done) {
             try {
-                // Validate payload structure
-                if (!jwt_payload?.client?.id) {
+                // Validate payload structure - id is at root level
+                if (!jwt_payload?.id) {
                     // logger.warn('Invalid JWT payload structure');
                     return done(null, false, { message: "Invalid token payload" });
                 }
 
                 // Verify user exists and is active (add your DB check here)
-                // const user = await userRepository.findById(jwt_payload.client.id);
+                // const user = await userRepository.findById(jwt_payload.id);
                 // if (!user || !user.isActive) {
-                //     logger.warn(`Authentication failed for user ${jwt_payload.client.id}`);
+                //     logger.warn(`Authentication failed for user ${jwt_payload.id}`);
                 //     return done(null, false, { message: 'User not found or inactive' });
                 // }
 
                 // Create authenticated user object
                 const authenticatedUser = {
-                    ...jwt_payload.client,
-                    userId: jwt_payload.client.id,
+                    userId: jwt_payload.id,
+                    userName: jwt_payload.userName,
                 };
 
                 // logger.info(`User ${authenticatedUser.userId} authenticated successfully`);

@@ -6,6 +6,8 @@ const sequelizeCol = Sequelize.col;
 const usersTable = require("../models").users;
 const visitorRequestsTable = require("../models").visitorRequests;
 const otpsTable = require("../models").otps;
+const guestHousesTable = require("../models").guestHouses;
+const officesTable = require("../models").offices;
 
 const error = require("../helpers/errorHelper");
 const centralLogger = require("../config/logs-config");
@@ -31,7 +33,9 @@ const visitorRepo = new VisitorRepo(
     sequelizeFn,
     sequelizeCol,
     error,
-    centralLogger
+    centralLogger,
+    guestHousesTable,
+    officesTable
 );
 
 module.exports = {
