@@ -1,5 +1,15 @@
 module.exports = class VisitorService {
-    constructor(sequelize, seqTransaction, Sequelize, error, centralLogger, generalConfig, hroneHelper, visitorRepo) {
+    constructor(
+        sequelize,
+        seqTransaction,
+        Sequelize,
+        error,
+        centralLogger,
+        generalConfig,
+        hroneHelper,
+        visitorRepo,
+        dayjs
+    ) {
         this.sequelize = sequelize;
         this.seqTransaction = seqTransaction;
         this.Sequelize = Sequelize;
@@ -8,6 +18,7 @@ module.exports = class VisitorService {
         this.generalConfig = generalConfig;
         this.hroneHelper = hroneHelper;
         this.visitorRepo = visitorRepo;
+        this.dayjs = dayjs;
     }
 
     createVisitorRequest = async (visitorData) => {
@@ -126,6 +137,74 @@ module.exports = class VisitorService {
             return {
                 success: true,
                 message: "Visitor comment added successfully",
+                data: null,
+            };
+        } catch (err) {
+            this.centralLogger.error(err);
+            if (err instanceof this.error.ServiceError) {
+                return err.getJSONError();
+            } else {
+                return this.error.unexpectedError.getJSONError();
+            }
+        }
+    };
+
+    generateVisitorPass = async (visitorId) => {
+        try {
+            const visitorRequestId = parseInt(visitorId.replace("MV", ""));
+            const visitorRequest = await this.visitorRepo.getVisitorRequestById(visitorRequestId);
+
+            if (!visitorRequest) {
+                throw this.error.visitorRequestNotFound;
+            }
+            if (visitorRequest.status === this.generalConfig.visitorRequestStatusArray[0]) {
+                return {
+                    success: true,
+                    message: "Visitor pass will be generated after approval",
+                    data: null,
+                };
+            }
+
+            if (visitorRequest.status === this.generalConfig.visitorRequestStatusArray[2]) {
+                return {
+                    success: false,
+                    message: "Visitor request has been rejected",
+                    data: null,
+                };
+            }
+
+            if (visitorRequest.status === this.generalConfig.visitorRequestStatusArray[1]) {
+                const approvalDate = this.dayjs(visitorRequest.updatedAt);
+                const expiryDate = approvalDate.add(visitorRequest.visitDuration, "day");
+                const today = this.dayjs();
+
+                if (expiryDate.isBefore(today, "day")) {
+                    return {
+                        success: false,
+                        message: "Visitor pass has expired",
+                        data: null,
+                    };
+                }
+                return {
+                    success: true,
+                    message: "Visitor pass generated successfully",
+                    data: {
+                        visitorId: `MV${visitorRequest.id}`,
+                        visitorName: `${visitorRequest.firstName} ${visitorRequest.lastName}`,
+                        phoneNo: visitorRequest.phoneNo,
+                        governmentId: visitorRequest.governmentId,
+                        department: visitorRequest.department,
+                        personToMeet: visitorRequest.personToMeet,
+                        visitPurpose: visitorRequest.visitPurpose,
+                        validFrom: approvalDate.format("YYYY-MM-DD"),
+                        validUntil: expiryDate.format("YYYY-MM-DD"),
+                        status: visitorRequest.status,
+                    },
+                };
+            }
+            return {
+                success: false,
+                message: "Unable to generate visitor pass",
                 data: null,
             };
         } catch (err) {

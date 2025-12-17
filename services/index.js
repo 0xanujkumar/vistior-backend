@@ -10,6 +10,7 @@ const hroneHelper = require("../helpers/external/hroneHelper");
 const SMSHelper = require("../helpers/smsHelper");
 const smsHelper = new SMSHelper();
 const departments = require("../config/department-config.json");
+const dayjs = require("dayjs");
 
 const { authRepo, visitorRepo, adminRepo } = require("../repository");
 
@@ -37,7 +38,8 @@ const visitorService = new VisitorService(
     centralLogger,
     generalConfig,
     hroneHelper,
-    visitorRepo
+    visitorRepo,
+    dayjs
 );
 
 const adminService = new AdminService(
