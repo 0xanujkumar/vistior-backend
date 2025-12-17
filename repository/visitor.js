@@ -67,9 +67,11 @@ module.exports = class VisitorService {
 
     getGuestHouseById = async (guestHouseId) => {
         try {
-            await this.guestHousesTable.findOne({
+            let guestHouse = await this.guestHousesTable.findOne({
                 where: { id: guestHouseId },
+                raw: true,
             });
+            return guestHouse; n
         } catch (err) {
             this.centralLogger.error("REPO DEBUG: ", err);
             throw err;
