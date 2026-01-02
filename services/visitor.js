@@ -8,7 +8,11 @@ module.exports = class VisitorService {
         generalConfig,
         hroneHelper,
         visitorRepo,
-        dayjs
+        dayjs,
+        awsS3,
+        awsConfigs,
+        uploadHelpers,
+        uuid,
     ) {
         this.sequelize = sequelize;
         this.seqTransaction = seqTransaction;
@@ -19,6 +23,10 @@ module.exports = class VisitorService {
         this.hroneHelper = hroneHelper;
         this.visitorRepo = visitorRepo;
         this.dayjs = dayjs;
+        this.awsS3 = awsS3;
+        this.awsConfigs = awsConfigs;
+        this.uploadHelpers = uploadHelpers;
+        this.uuid = uuid;
     }
 
     createVisitorRequest = async (visitorData) => {
@@ -216,4 +224,43 @@ module.exports = class VisitorService {
             }
         }
     };
+
+    storeVisitorSelfie = async (selfie, visitType, visitorType, governmentId) => {
+        try {
+            if (!selfie || !selfie.buffer) {
+                throw this.error.jsonFieldRequired("selfie file");
+            }
+
+            let visitorSelfieName = this.uuid();
+            const fileExtension = this.generalConfig.uploadPictureFileExtensions[selfie.mimetype];
+
+            if (!fileExtension) {
+                throw this.error.invalidFileType;
+            }
+
+            const uploadParams = {
+                Bucket: this.awsConfigs.awsS3Configs.bucket,
+                Key: this.generalConfig.visitorSelfieSpacePath + visitorSelfieName + fileExtension,
+                Body: selfie.buffer,
+                ContentType: selfie.mimetype,
+            };
+
+            await this.uploadHelpers.uploadFileToS3(this.awsS3, uploadParams, 0);
+            const initialStatus = this.generalConfig.visitorRequestStatusArray[0];
+            let response = await this.visitorRepo.storeVisitorSelfie(visitorSelfieName + fileExtension, visitType, visitorType, initialStatus, governmentId);
+
+            return {
+                success: true,
+                message: "Visitor selfie stored successfully",
+                data: null,
+            };
+        } catch (err) {
+            this.centralLogger.error(err);
+            if (err instanceof this.error.ServiceError) {
+                return err.getJSONError();
+            } else {
+                return this.error.unexpectedError.getJSONError();
+            }
+        }
+    }
 };

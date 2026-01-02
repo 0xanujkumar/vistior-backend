@@ -1,11 +1,18 @@
 const express = require("express");
 const router = express.Router();
 const passport = require("passport");
+const multer = require("multer");
 const { userAuth } = require("../../config/passport-config");
 const error = require("../../helpers/errorHelper");
 const centralLogger = require("../../config/logs-config");
 const { requestBodyValidator } = require("../../validator");
 const { visitorService } = require("../../services");
+const upload = multer({
+    onError: function (err, next) {
+        centralLogger.error("Multer Error:", err)
+        next(err)
+    }
+});
 userAuth(passport);
 
 router.post("/visitor-request", async (req, res) => {
@@ -79,22 +86,73 @@ router.post("/visitor-request-action", passport.authenticate("user-Auth", { sess
     });
 
 router.get("/visitor-pass/:visitorId", async (req, res) => {
-        try {
-            const visitorId = req.params.visitorId;
-            const response = await visitorService.generateVisitorPass(visitorId);
-            if (response.errorCode) {
-                return res.status(400).send(response);
-            }
-            res.status(200).send(response);
-        } catch (err) {
-            centralLogger.error(err);
-            if (err instanceof error.ServiceError) {
-                return res.status(400).send(err.getJSONError());
-            }
-            res.status(400);
-            res.send(error.unexpectedError.getJSONError());
+    try {
+        const visitorId = req.params.visitorId;
+        const response = await visitorService.generateVisitorPass(visitorId);
+        if (response.errorCode) {
+            return res.status(400).send(response);
         }
-    });
+        res.status(200).send(response);
+    } catch (err) {
+        centralLogger.error(err);
+        if (err instanceof error.ServiceError) {
+            return res.status(400).send(err.getJSONError());
+        }
+        res.status(400);
+        res.send(error.unexpectedError.getJSONError());
+    }
+});
 
+router.post("/visitor-selfie", async (req, res) => {
+    try {
+        const uploadSingle = upload.single('selfie');
+        uploadSingle(req, res, async (err) => {
+            if (err instanceof multer.MulterError) {
+                centralLogger.error("DEBUG: ", err);
+                return res.status(400).send(error.formFieldError.getJSONError());
+            } else if (err) {
+                centralLogger.error("DEBUG: ", err);
+                return res.status(400).send(error.unexpectedError.getJSONError());
+            }
+            const { visitType, visitorType, governmentId } = req.body;
+            if (!req.file) {
+                return res.status(400).send(error.jsonFieldRequired("selfie").getJSONError());
+            }
+            if (!visitType) {
+                return res.status(400).send(error.jsonFieldRequired("visitType").getJSONError());
+            }
+            if (!visitorType) {
+                return res.status(400).send(error.jsonFieldRequired("visitorType").getJSONError());
+            }
+            if (!governmentId) {
+                return res.status(400).send(error.jsonFieldRequired("governmentId").getJSONError());
+            }
+
+            req.body.selfie = req.file;
+
+            try {
+                const response = await visitorService.storeVisitorSelfie(req.body.selfie, visitType, visitorType, governmentId);
+                if (response.errorCode) {
+                    return res.status(400).send(response);
+                }
+                res.status(200).send(response);
+            } catch (err) {
+                centralLogger.error(err);
+                if (err instanceof error.ServiceError) {
+                    return res.status(400).send(err.getJSONError());
+                }
+                res.status(400);
+                res.send(error.unexpectedError.getJSONError());
+            }
+        });
+    } catch (err) {
+        centralLogger.error(err);
+        if (err instanceof error.ServiceError) {
+            return res.status(400).send(err.getJSONError());
+        }
+        res.status(400);
+        res.send(error.unexpectedError.getJSONError());
+    }
+});
 
 module.exports = router;

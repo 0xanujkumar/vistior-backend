@@ -126,4 +126,16 @@ module.exports = class VisitorService {
             throw err;
         }
     };
+
+    storeVisitorSelfie = async (selfieUrl, visitType, visitorType, initialStatus, governmentId) => {
+        try {
+            await this.visitorRequestsTable.create(
+                { visitorSelfie: selfieUrl, visitType, visitorType, status: initialStatus, requestedBy: 'self', governmentId },
+            );
+            return;
+        } catch (err) {
+            this.centralLogger.error("REPO DEBUG: ", err);
+            throw err;
+        }
+    };
 };

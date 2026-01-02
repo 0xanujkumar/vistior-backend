@@ -4,6 +4,8 @@ module.exports = {
     serverPort: process.env.PORT,
     jwtSecretKey: process.env.JWT_SECRET_KEY,
     saltRounds: 10,
+    noOfRetries: 5,
+    visitorSelfieSpacePath: 'visitor-selfies/',
     visitorType: {
         internal: "internal",
         external: "external",
@@ -18,6 +20,11 @@ module.exports = {
     },
     visitorRequestStatusArray: ["PENDING", "APPROVED", "REJECTED"],
     appHash: process.env.APP_HASH,
+    uploadPictureFileExtensions: {
+        "image/jpeg": ".jpg",
+        "image/png": ".png",
+        "image/jpg": ".jpg",
+    },
 
     // Hrone API Config
     hroneConfig: {

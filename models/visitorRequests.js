@@ -22,6 +22,11 @@ module.exports = (sequelize, DataTypes) => {
                 type: DataTypes.STRING,
                 allowNull: false,
             },
+            visitorSelfie: {
+                type: DataTypes.STRING,
+                allowNull: true,
+                comment: 'Visitor selfie image path or URL'
+            },
             visitType: {
                 type: DataTypes.STRING,
                 allowNull: false,

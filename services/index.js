@@ -8,9 +8,16 @@ const loginHelper = require("../helpers/loginHelper");
 const generalConfig = require("../config/general-config");
 const hroneHelper = require("../helpers/external/hroneHelper");
 const SMSHelper = require("../helpers/smsHelper");
+const awsConfigs = require("../config/aws-config")
 const smsHelper = new SMSHelper();
+const aws = require("aws-sdk");
 const departments = require("../config/department-config.json");
+const { awsGeneralConfigs } = require("../config/aws-config")
+const uploadHelpers = require("../helpers/uploadHelper");
 const dayjs = require("dayjs");
+const { v4: uuidv4 } = require("uuid");
+aws.config.update(awsGeneralConfigs)
+awsS3 = new aws.S3(awsGeneralConfigs)
 
 const { authRepo, visitorRepo, adminRepo } = require("../repository");
 
@@ -39,7 +46,11 @@ const visitorService = new VisitorService(
     generalConfig,
     hroneHelper,
     visitorRepo,
-    dayjs
+    dayjs,
+    awsS3, 
+    awsConfigs,
+    uploadHelpers,
+    uuidv4,
 );
 
 const adminService = new AdminService(
