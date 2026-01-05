@@ -5,7 +5,7 @@ module.exports = {
     jwtSecretKey: process.env.JWT_SECRET_KEY,
     saltRounds: 10,
     noOfRetries: 5,
-    visitorSelfieSpacePath: 'visitor-selfies/',
+    visitorSelfieSpacePath: "visitor-selfies/",
     visitorType: {
         internal: "internal",
         external: "external",

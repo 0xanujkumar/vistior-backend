@@ -20,16 +20,16 @@ module.exports = (sequelize, DataTypes) => {
             },
             visitorType: {
                 type: DataTypes.STRING,
-                allowNull: false,
+                allowNull: true,
             },
             visitorSelfie: {
                 type: DataTypes.STRING,
                 allowNull: true,
-                comment: 'Visitor selfie image path or URL'
+                comment: "Visitor selfie image path or URL",
             },
             visitType: {
                 type: DataTypes.STRING,
-                allowNull: false,
+                allowNull: true,
             },
             firstName: {
                 type: DataTypes.STRING,
@@ -42,6 +42,7 @@ module.exports = (sequelize, DataTypes) => {
             },
             governmentId: {
                 type: DataTypes.STRING,
+                allowNull: true,
             },
             isVerified: {
                 type: DataTypes.BOOLEAN,

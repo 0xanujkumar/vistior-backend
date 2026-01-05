@@ -12,7 +12,7 @@ module.exports = class VisitorService {
         awsS3,
         awsConfigs,
         uploadHelpers,
-        uuid,
+        uuid
     ) {
         this.sequelize = sequelize;
         this.seqTransaction = seqTransaction;
@@ -29,8 +29,14 @@ module.exports = class VisitorService {
         this.uuid = uuid;
     }
 
-    createVisitorRequest = async (visitorData) => {
+    createVisitorRequest = async (visitorData, visitorId) => {
         try {
+            const existingVisitorRequest = await this.visitorRepo.getVisitorRequestById(
+                parseInt(visitorId.replace("MV", ""))
+            );
+            if (!existingVisitorRequest) {
+                throw this.error.visitorRequestNotFound;
+            }
             if (
                 visitorData.visitorType === this.generalConfig.visitorType.internal ||
                 visitorData.registerdBy === this.generalConfig.registerdBy.employee
@@ -62,15 +68,13 @@ module.exports = class VisitorService {
             if (visitorData.visitorType === this.generalConfig.visitorType.internal) {
                 visitorData.visitorType = visitorData.employeeCode;
             }
-
-            const initialStatus = this.generalConfig.visitorRequestStatusArray[0];
-            const response = await this.visitorRepo.createVisitorRequest(visitorData, requestedBy, initialStatus);
-            const formattedResponse = { visitorId: `MV${response.id}` };
+            const id = parseInt(visitorId.replace("MV", ""));
+            const response = await this.visitorRepo.createVisitorRequest(visitorData, requestedBy, id);
 
             return {
                 success: true,
                 message: "Visitor request created successfully",
-                data: formattedResponse,
+                data: response,
             };
         } catch (err) {
             this.centralLogger.error(err);
@@ -247,12 +251,15 @@ module.exports = class VisitorService {
 
             await this.uploadHelpers.uploadFileToS3(this.awsS3, uploadParams, 0);
             const initialStatus = this.generalConfig.visitorRequestStatusArray[0];
-            let response = await this.visitorRepo.storeVisitorSelfie(visitorSelfieName + fileExtension, visitType, visitorType, initialStatus, governmentId);
+            let response = await this.visitorRepo.storeVisitorSelfie(visitorSelfieName + fileExtension, initialStatus);
 
             return {
                 success: true,
                 message: "Visitor selfie stored successfully",
-                data: null,
+                data: {
+                    visitorId: `MV${response.id}`,
+                    visitorSelfieUrl: `${this.awsConfigs.awsS3Configs.accessLink}${this.generalConfig.visitorSelfieSpacePath}${visitorSelfieName}${fileExtension}`,
+                },
             };
         } catch (err) {
             this.centralLogger.error(err);
@@ -262,5 +269,5 @@ module.exports = class VisitorService {
                 return this.error.unexpectedError.getJSONError();
             }
         }
-    }
+    };
 };

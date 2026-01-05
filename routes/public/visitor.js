@@ -15,13 +15,14 @@ const upload = multer({
 });
 userAuth(passport);
 
-router.post("/visitor-request", async (req, res) => {
+router.post("/visitor-request/:visitorId", async (req, res) => {
     try {
+        const visitorId = req.params.visitorId;
         const validatedBody = requestBodyValidator.validateVisitorRequest(req);
         if (validatedBody.errorCode) {
             return res.status(400).send(validatedBody);
         }
-        const response = await visitorService.createVisitorRequest(validatedBody);
+        const response = await visitorService.createVisitorRequest(validatedBody, visitorId);
         if (response.errorCode) {
             return res.status(400).send(response);
         }
@@ -114,24 +115,14 @@ router.post("/visitor-selfie", async (req, res) => {
                 centralLogger.error("DEBUG: ", err);
                 return res.status(400).send(error.unexpectedError.getJSONError());
             }
-            const { visitType, visitorType, governmentId } = req.body;
             if (!req.file) {
                 return res.status(400).send(error.jsonFieldRequired("selfie").getJSONError());
-            }
-            if (!visitType) {
-                return res.status(400).send(error.jsonFieldRequired("visitType").getJSONError());
-            }
-            if (!visitorType) {
-                return res.status(400).send(error.jsonFieldRequired("visitorType").getJSONError());
-            }
-            if (!governmentId) {
-                return res.status(400).send(error.jsonFieldRequired("governmentId").getJSONError());
             }
 
             req.body.selfie = req.file;
 
             try {
-                const response = await visitorService.storeVisitorSelfie(req.body.selfie, visitType, visitorType, governmentId);
+                const response = await visitorService.storeVisitorSelfie(req.body.selfie);
                 if (response.errorCode) {
                     return res.status(400).send(response);
                 }

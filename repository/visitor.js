@@ -25,14 +25,16 @@ module.exports = class VisitorService {
         this.commentsTable = commentsTable;
     }
 
-    createVisitorRequest = async (visitorData, requestedBy, status) => {
+    createVisitorRequest = async (visitorData, requestedBy, visitorId) => {
         try {
-            const newVisitorRequest = await this.visitorRequestsTable.create({
-                ...visitorData,
-                requestedBy,
-                status,
-                isVerified: true,
-            });
+            const newVisitorRequest = await this.visitorRequestsTable.update(
+                {
+                    ...visitorData,
+                    requestedBy,
+                    isVerified: true,
+                },
+                { where: { id: visitorId } }
+            );
             return newVisitorRequest;
         } catch (err) {
             this.centralLogger.error("REPO DEBUG: ", err);
@@ -71,7 +73,8 @@ module.exports = class VisitorService {
                 where: { id: guestHouseId },
                 raw: true,
             });
-            return guestHouse; n
+            return guestHouse;
+            n;
         } catch (err) {
             this.centralLogger.error("REPO DEBUG: ", err);
             throw err;
@@ -127,12 +130,13 @@ module.exports = class VisitorService {
         }
     };
 
-    storeVisitorSelfie = async (selfieUrl, visitType, visitorType, initialStatus, governmentId) => {
+    storeVisitorSelfie = async (selfieUrl, initialStatus) => {
         try {
-            await this.visitorRequestsTable.create(
-                { visitorSelfie: selfieUrl, visitType, visitorType, status: initialStatus, requestedBy: 'self', governmentId },
+            const result = await this.visitorRequestsTable.create(
+                { visitorSelfie: selfieUrl, status: initialStatus, requestedBy: "self" },
+                { raw: true }
             );
-            return;
+            return result;
         } catch (err) {
             this.centralLogger.error("REPO DEBUG: ", err);
             throw err;
