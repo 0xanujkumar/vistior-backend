@@ -30,6 +30,7 @@ module.exports = class VisitorService {
             const newVisitorRequest = await this.visitorRequestsTable.update(
                 {
                     ...visitorData,
+                    status: "APPROVED",
                     requestedBy,
                     isVerified: true,
                 },
