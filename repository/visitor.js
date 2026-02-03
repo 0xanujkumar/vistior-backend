@@ -30,7 +30,7 @@ module.exports = class VisitorService {
             const newVisitorRequest = await this.visitorRequestsTable.update(
                 {
                     ...visitorData,
-                    status: "APPROVED",
+                    status: "PENDING",
                     requestedBy,
                     isVerified: true,
                 },
@@ -101,14 +101,19 @@ module.exports = class VisitorService {
             const { visitorId, status, comment, guestHouseId } = commentData;
 
             const updateData = {
-                status,
                 approvedById: actionTakenBy,
             };
+
+            // Only update status if explicitly provided (for approval/rejection actions)
+            if (status && (status === "APPROVED" || status === "REJECTED")) {
+                updateData.status = status;
+            }
 
             if (guestHouseId) {
                 updateData.guestHouseId = guestHouseId;
                 updateData.isGuestHouseProvided = true;
             }
+            
             await this.visitorRequestsTable.update(updateData, {
                 where: { id: visitorId },
                 transaction,
