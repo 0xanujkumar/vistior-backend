@@ -69,6 +69,7 @@ module.exports = class VisitorService {
                 visitorData.visitorType = visitorData.employeeCode;
             }
             const id = parseInt(visitorId.replace("MV", ""));
+            console.log(visitorData);
             const response = await this.visitorRepo.createVisitorRequest(visitorData, requestedBy, id);
 
             return {
