@@ -24,7 +24,7 @@ module.exports = class RequestBodyValidator {
             }),
         visitType: Joi.string().valid("business", "personal").required().label("visitType"),
         firstName: Joi.string().max(100).required().label("firstName"),
-        lastName: Joi.string().max(100).required().label("lastName"),
+        lastName: Joi.string().max(100).optional().allow("").label("lastName"),
         phoneNo: Joi.string()
             .pattern(/^(?:\+91[-\s]?)?(?:0)?([6-9]\d{9})$/)
             .required()
