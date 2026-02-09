@@ -23,6 +23,7 @@ module.exports = class RequestBodyValidator {
                 "any.unknown": "employeeCode is not allowed for external visitors",
             }),
         visitType: Joi.string().valid("business", "personal").required().label("visitType"),
+        companyName: Joi.string().max(200).optional().allow("").label("companyName"),
         firstName: Joi.string().max(100).required().label("firstName"),
         lastName: Joi.string().max(100).optional().allow("").label("lastName"),
         phoneNo: Joi.string()
