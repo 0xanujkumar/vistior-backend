@@ -19,11 +19,12 @@ const { v4: uuidv4 } = require("uuid");
 aws.config.update(awsGeneralConfigs);
 awsS3 = new aws.S3(awsGeneralConfigs);
 
-const { authRepo, visitorRepo, adminRepo } = require("../repository");
+const { authRepo, visitorRepo, adminRepo, dashboardRepo } = require("../repository");
 
 const AuthService = require("./auth");
 const VisitorService = require("./visitor");
 const AdminService = require("./admin");
+const DashboardService = require("./dashboard");
 
 const authService = new AuthService(
     authRepo,
@@ -65,8 +66,20 @@ const adminService = new AdminService(
     adminRepo
 );
 
+const dashboardService = new DashboardService(
+    sequelize,
+    seqTransaction,
+    Sequelize,
+    error,
+    centralLogger,
+    generalConfig,
+    dashboardRepo,
+    dayjs
+);
+
 module.exports = {
     authService,
     visitorService,
     adminService,
+    dashboardService,
 };
