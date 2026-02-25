@@ -212,6 +212,8 @@ module.exports = class VisitorService {
                         validFrom: approvalDate.format("YYYY-MM-DD"),
                         validUntil: expiryDate.format("YYYY-MM-DD"),
                         status: visitorRequest.status,
+                        guestHouse: visitorRequest.guestHouse?.name || null,
+                        isGuestHouseProvided: visitorRequest.isGuestHouseProvided || false,
                     },
                 };
             }

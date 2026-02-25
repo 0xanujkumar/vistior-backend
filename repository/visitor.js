@@ -86,7 +86,14 @@ module.exports = class VisitorService {
         try {
             const visitorRequest = await this.visitorRequestsTable.findOne({
                 where: { id: visitorId },
+                include: [
+                    {
+                        model: this.guestHousesTable,
+                        attributes: ["id", "name", "address"],
+                    },
+                ],
                 raw: true,
+                nest: true,
             });
             return visitorRequest;
         } catch (err) {
