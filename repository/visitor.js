@@ -103,6 +103,12 @@ module.exports = class VisitorService {
         try {
             const visitorRequest = await this.visitorRequestsTable.findOne({
                 where: { id: visitorId },
+                include: [
+                    {
+                        model: this.officesTable,
+                        attributes: ["id", "name"],
+                    },
+                ],
                 raw: true,
             });
             return visitorRequest;
@@ -158,6 +164,19 @@ module.exports = class VisitorService {
             const result = await this.visitorRequestsTable.create(
                 { visitorSelfie: selfieUrl, status: initialStatus, requestedBy: "self" },
                 { raw: true }
+            );
+            return result;
+        } catch (err) {
+            this.centralLogger.error("REPO DEBUG: ", err);
+            throw err;
+        }
+    };
+
+    updateVisitDuration = async (visitorId, visitDuration) => {
+        try {
+            const result = await this.visitorRequestsTable.update(
+                { visitDuration: visitDuration },
+                { where: { id: visitorId } }
             );
             return result;
         } catch (err) {

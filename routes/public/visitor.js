@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 const passport = require("passport");
 const multer = require("multer");
+const axios = require("axios");
 const { userAuth } = require("../../config/passport-config");
 const error = require("../../helpers/errorHelper");
 const centralLogger = require("../../config/logs-config");
@@ -88,6 +89,11 @@ router.post("/visitor-request-action", passport.authenticate("user-Auth", { sess
 
 router.get("/visitor-pass/:visitorId", async (req, res) => {
     try {
+        // Set explicit CORS headers
+        res.header('Access-Control-Allow-Origin', '*');
+        res.header('Access-Control-Allow-Methods', 'GET, OPTIONS');
+        res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+        
         const visitorId = req.params.visitorId;
         const response = await visitorService.generateVisitorPass(visitorId);
         if (response.errorCode) {
@@ -143,6 +149,56 @@ router.post("/visitor-selfie", async (req, res) => {
         }
         res.status(400);
         res.send(error.unexpectedError.getJSONError());
+    }
+});
+
+router.patch("/update-visit-duration/:visitorId", passport.authenticate("user-Auth", { session: false }),
+    async (req, res) => {
+        try {
+            const visitorId = req.params.visitorId;
+            const validatedBody = requestBodyValidator.validateUpdateVisitDuration(req);
+            if (validatedBody.errorCode) {
+                return res.status(400).send(validatedBody);
+            }
+            const response = await visitorService.updateVisitDuration(visitorId, validatedBody.visitDuration);
+            if (response.errorCode) {
+                return res.status(400).send(response);
+            }
+            res.status(200).send(response);
+        } catch (err) {
+            centralLogger.error(err);
+            if (err instanceof error.ServiceError) {
+                return res.status(400).send(err.getJSONError());
+            }
+            res.status(400);
+            res.send(error.unexpectedError.getJSONError());
+        }
+    });
+
+router.get("/visitor-selfie-proxy/:fileName", async (req, res) => {
+    try {
+        const fileName = req.params.fileName;
+        const imageUrl = `https://d3nmq8etfgl8gn.cloudfront.net/visitor-selfies/${fileName}`;
+        
+        // Set CORS headers
+        res.header('Access-Control-Allow-Origin', '*');
+        res.header('Access-Control-Allow-Methods', 'GET, OPTIONS');
+        res.header('Access-Control-Allow-Headers', 'Content-Type');
+        
+        // Fetch image from CloudFront
+        const response = await axios.get(imageUrl, {
+            responseType: 'arraybuffer'
+        });
+        
+        // Set content type from CloudFront response
+        res.set('Content-Type', response.headers['content-type'] || 'image/jpeg');
+        res.set('Cache-Control', 'public, max-age=31536000');
+        
+        // Send the image
+        res.send(response.data);
+    } catch (err) {
+        centralLogger.error("Error proxying visitor selfie:", err.message);
+        res.status(404).send({ success: false, message: "Image not found" });
     }
 });
 

@@ -115,6 +115,21 @@ module.exports = class RequestBodyValidator {
             }),
     });
 
+    static updateVisitDurationSchema = Joi.object({
+        visitDuration: Joi.alternatives()
+            .try(
+                Joi.number().integer().min(1).max(365),
+                Joi.string().pattern(/^\d+$/)
+            )
+            .required()
+            .label("visitDuration")
+            .messages({
+                "any.required": "visitDuration is required",
+                "number.min": "visitDuration must be at least 1 day",
+                "number.max": "visitDuration cannot exceed 365 days",
+            }),
+    });
+
     validateRequestBody(req, schema, options = { abortEarly: false, stripUnknown: true, convert: true }) {
         try {
             if (!req || !req.body) {
@@ -177,5 +192,9 @@ module.exports = class RequestBodyValidator {
 
     validateVisitorComment(req) {
         return this.validateRequestBody(req, RequestBodyValidator.visitorCommentSchema);
+    }
+
+    validateUpdateVisitDuration(req) {
+        return this.validateRequestBody(req, RequestBodyValidator.updateVisitDurationSchema);
     }
 };

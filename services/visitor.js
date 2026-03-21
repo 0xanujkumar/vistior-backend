@@ -229,7 +229,7 @@ module.exports = class VisitorService {
                         lastName: visitorRequest.lastName,
                         phoneNo: visitorRequest.phoneNo,
                         governmentId: visitorRequest.governmentId,
-                        visitorSelfie: visitorRequest.visitorSelfie ? `${this.awsConfigs.awsS3Configs.accessLink}${this.generalConfig.visitorSelfieSpacePath}${visitorRequest.visitorSelfie}` : null,
+                        visitorSelfie: visitorRequest.visitorSelfie ? `${this.generalConfig.serverUrl}/api/v1/visitor/visitor-selfie-proxy/${visitorRequest.visitorSelfie}` : null,
                         visitorType: visitorRequest.visitorType,
                         visitType: visitorRequest.visitType,
                         visitCategory: visitorRequest.visitCategory,
@@ -250,7 +250,7 @@ module.exports = class VisitorService {
                         isVerified: visitorRequest.isVerified,
                         isGuestHouseProvided: visitorRequest.isGuestHouseProvided,
                         guestHouseId: visitorRequest.guestHouseId,
-                        officeId: visitorRequest.officeId,
+                        officeName: visitorRequest["office.name"] || null,
                         requestedBy: visitorRequest.requestedBy,
                         approvedById: visitorRequest.approvedById,
                         status: visitorRequest.status,
@@ -306,6 +306,43 @@ module.exports = class VisitorService {
                 data: {
                     visitorId: `MV${response.id}`,
                     visitorSelfieUrl: `${this.awsConfigs.awsS3Configs.accessLink}${this.generalConfig.visitorSelfieSpacePath}${visitorSelfieName}${fileExtension}`,
+                },
+            };
+        } catch (err) {
+            this.centralLogger.error(err);
+            if (err instanceof this.error.ServiceError) {
+                return err.getJSONError();
+            } else {
+                return this.error.unexpectedError.getJSONError();
+            }
+        }
+    };
+
+    updateVisitDuration = async (visitorId, visitDuration) => {
+        try {
+            const visitorRequestId = parseInt(visitorId.replace("MV", ""));
+            const visitorRequest = await this.visitorRepo.getVisitorRequestById(visitorRequestId);
+
+            if (!visitorRequest) {
+                throw this.error.visitorRequestNotFound;
+            }
+
+            const updatedResult = await this.visitorRepo.updateVisitDuration(visitorRequestId, visitDuration);
+
+            if (updatedResult[0] === 0) {
+                return {
+                    success: false,
+                    message: "Failed to update visit duration",
+                    data: null,
+                };
+            }
+
+            return {
+                success: true,
+                message: "Visit duration updated successfully",
+                data: {
+                    visitorId: visitorId,
+                    visitDuration: parseInt(visitDuration),
                 },
             };
         } catch (err) {
