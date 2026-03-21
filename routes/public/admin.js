@@ -66,4 +66,21 @@ router.get("/buildings", passport.authenticate("user-Auth", { session: false }),
         }
     });
 
+router.get("/office", async (req, res) => {
+    try {
+        let response = await adminService.getOffices();
+        if (response.errorCode) {
+            return res.status(400).send(response);
+        }
+        res.status(200).send(response);
+    } catch (err) {
+        centralLogger.error(err);
+        if (err instanceof error.ServiceError) {
+            return res.status(400).send(err.getJSONError());
+        }
+        res.status(400);
+        res.send(error.unexpectedError.getJSONError());
+    }
+});
+
 module.exports = router;

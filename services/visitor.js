@@ -72,9 +72,15 @@ module.exports = class VisitorService {
             console.log(visitorData);
             const response = await this.visitorRepo.createVisitorRequest(visitorData, requestedBy, id);
 
+            // Check if auto-approved
+            const visitPurpose = (visitorData.visitPurpose || "").toLowerCase().trim();
+            const isAutoApproved = visitPurpose === "meeting" || visitPurpose === "interview";
+
             return {
                 success: true,
-                message: "Visitor request created successfully",
+                message: isAutoApproved 
+                    ? "Visitor request created and automatically approved" 
+                    : "Visitor request created successfully",
                 data: response,
             };
         } catch (err) {
@@ -94,12 +100,26 @@ module.exports = class VisitorService {
                 visitorId: `MV${row.id}`,
                 visitType: row.visitType,
                 visitorType: row.visitorType,
+                visitorSelfie: row.visitorSelfie ? `${this.awsConfigs.awsS3Configs.accessLink}${this.generalConfig.visitorSelfieSpacePath}${row.visitorSelfie}` : null,
+                visitCategory: row.visitCategory,
+                place: row.place,
                 visitorName: row.firstName + " " + row.lastName,
+                firstName: row.firstName,
+                lastName: row.lastName,
                 phoneNo: row.phoneNo,
                 governmentId: row.governmentId,
                 purposeOfVisit: row.visitPurpose,
                 departmentToVisit: row.department,
+                departmentOfVisit: row.departmentOfVisit,
                 personToMeet: row.personToMeet,
+                employeeCode: row.employeeCode,
+                employeeName: row.employeeName,
+                companyName: row.companyName,
+                meetingWithWhom: row.meetingWithWhom,
+                interviewType: row.interviewType,
+                visitDays: row.visitDays,
+                visitSubPurpose: row.visitSubPurpose,
+                otherVisitPurpose: row.otherVisitPurpose,
                 visitDuration: row.visitDuration,
                 isVerified: row.isVerified,
                 officeToVisit: row["office.id"] ? { id: row["office.id"], name: row["office.name"] } : null,
@@ -202,18 +222,42 @@ module.exports = class VisitorService {
                     success: true,
                     message: "Visitor pass generated successfully",
                     data: {
+                        id: visitorRequest.id,
                         visitorId: `MV${visitorRequest.id}`,
                         visitorName: `${visitorRequest.firstName} ${visitorRequest.lastName}`,
+                        firstName: visitorRequest.firstName,
+                        lastName: visitorRequest.lastName,
                         phoneNo: visitorRequest.phoneNo,
                         governmentId: visitorRequest.governmentId,
+                        visitorSelfie: visitorRequest.visitorSelfie ? `${this.awsConfigs.awsS3Configs.accessLink}${this.generalConfig.visitorSelfieSpacePath}${visitorRequest.visitorSelfie}` : null,
+                        visitorType: visitorRequest.visitorType,
+                        visitType: visitorRequest.visitType,
+                        visitCategory: visitorRequest.visitCategory,
+                        place: visitorRequest.place,
+                        companyName: visitorRequest.companyName,
+                        meetingWithWhom: visitorRequest.meetingWithWhom,
+                        interviewType: visitorRequest.interviewType,
+                        employeeCode: visitorRequest.employeeCode,
+                        employeeName: visitorRequest.employeeName,
+                        visitDays: visitorRequest.visitDays,
+                        visitSubPurpose: visitorRequest.visitSubPurpose,
+                        otherVisitPurpose: visitorRequest.otherVisitPurpose,
+                        departmentOfVisit: visitorRequest.departmentOfVisit,
                         department: visitorRequest.department,
                         personToMeet: visitorRequest.personToMeet,
                         visitPurpose: visitorRequest.visitPurpose,
+                        visitDuration: visitorRequest.visitDuration,
+                        isVerified: visitorRequest.isVerified,
+                        isGuestHouseProvided: visitorRequest.isGuestHouseProvided,
+                        guestHouseId: visitorRequest.guestHouseId,
+                        officeId: visitorRequest.officeId,
+                        requestedBy: visitorRequest.requestedBy,
+                        approvedById: visitorRequest.approvedById,
+                        status: visitorRequest.status,
                         validFrom: approvalDate.format("YYYY-MM-DD"),
                         validUntil: expiryDate.format("YYYY-MM-DD"),
-                        status: visitorRequest.status,
-                        guestHouse: visitorRequest.guestHouse?.name || null,
-                        isGuestHouseProvided: visitorRequest.isGuestHouseProvided || false,
+                        createdAt: visitorRequest.createdAt,
+                        updatedAt: visitorRequest.updatedAt,
                     },
                 };
             }

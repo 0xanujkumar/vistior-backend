@@ -31,6 +31,61 @@ module.exports = (sequelize, DataTypes) => {
                 type: DataTypes.STRING,
                 allowNull: true,
             },
+            visitCategory: {
+                type: DataTypes.STRING,
+                allowNull: true,
+                comment: "Category of visit",
+            },
+            place: {
+                type: DataTypes.STRING,
+                allowNull: true,
+                comment: "Place/Location of visit",
+            },
+            companyName: {
+                type: DataTypes.STRING,
+                allowNull: true,
+                comment: "Company name",
+            },
+            meetingWithWhom: {
+                type: DataTypes.STRING,
+                allowNull: true,
+                comment: "Person to meet with",
+            },
+            interviewType: {
+                type: DataTypes.STRING,
+                allowNull: true,
+                comment: "Interview type",
+            },
+            employeeCode: {
+                type: DataTypes.STRING,
+                allowNull: true,
+                comment: "Employee code",
+            },
+            employeeName: {
+                type: DataTypes.STRING,
+                allowNull: true,
+                comment: "Employee name",
+            },
+            visitDays: {
+                type: DataTypes.INTEGER,
+                allowNull: true,
+                comment: "Number of visit days",
+            },
+            visitSubPurpose: {
+                type: DataTypes.STRING,
+                allowNull: true,
+                comment: "Sub-purpose for visits",
+            },
+            otherVisitPurpose: {
+                type: DataTypes.STRING,
+                allowNull: true,
+                comment: "Other visit purpose details",
+            },
+            departmentOfVisit: {
+                type: DataTypes.STRING,
+                allowNull: true,
+                comment: "Department to visit",
+            },
             firstName: {
                 type: DataTypes.STRING,
             },

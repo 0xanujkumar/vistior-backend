@@ -27,10 +27,27 @@ module.exports = class VisitorService {
 
     createVisitorRequest = async (visitorData, requestedBy, visitorId) => {
         try {
+            // Auto-approve logic
+            const visitPurpose = (visitorData.visitPurpose || "").toLowerCase().trim();
+            const interviewType = (visitorData.interviewType || "").toLowerCase().trim();
+            
+            let autoApprove = false;
+            
+            // Auto-approve for Meeting and Employee Visit
+            if (visitPurpose === "meeting" || visitPurpose === "employee visit") {
+                autoApprove = true;
+            }
+            // Auto-approve for Interview only if interviewType is "Scheduled"
+            else if (visitPurpose === "interview" && interviewType === "scheduled") {
+                autoApprove = true;
+            }
+            
+            const status = autoApprove ? "APPROVED" : "PENDING";
+            
             const newVisitorRequest = await this.visitorRequestsTable.update(
                 {
                     ...visitorData,
-                    status: "PENDING",
+                    status: status,
                     requestedBy,
                     isVerified: true,
                 },
@@ -86,14 +103,7 @@ module.exports = class VisitorService {
         try {
             const visitorRequest = await this.visitorRequestsTable.findOne({
                 where: { id: visitorId },
-                include: [
-                    {
-                        model: this.guestHousesTable,
-                        attributes: ["id", "name", "address"],
-                    },
-                ],
                 raw: true,
-                nest: true,
             });
             return visitorRequest;
         } catch (err) {

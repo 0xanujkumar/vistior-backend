@@ -73,4 +73,17 @@ module.exports = class adminRepo {
             throw err;
         }
     };
+
+    getOffices = async () => {
+        try {
+            const offices = await this.officesTable.findAll({
+                attributes: ["id", "name"],
+                order: [["name", "ASC"]],
+            });
+            return offices;
+        } catch (err) {
+            this.centralLogger.error("REPO DEBUG: ", err);
+            throw err;
+        }
+    };
 };

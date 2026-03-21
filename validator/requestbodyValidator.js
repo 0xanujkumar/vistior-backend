@@ -9,23 +9,10 @@ module.exports = class RequestBodyValidator {
     });
 
     static visitorRequestSchema = Joi.object({
+        // Required fields
         visitorType: Joi.string().valid("internal", "external").required().label("visitorType"),
-        employeeCode: Joi.string()
-            .pattern(/^\d{1,10}$/) // only digits, max 10
-            .when("visitorType", {
-                is: "internal",
-                then: Joi.required().label("employeeCode"),
-                otherwise: Joi.forbidden(),
-            })
-            .messages({
-                "string.pattern.base": "employeeCode must be a valid numeric code (up to 10 digits)",
-                "any.required": "employeeCode is required for internal visitors",
-                "any.unknown": "employeeCode is not allowed for external visitors",
-            }),
         visitType: Joi.string().valid("business", "personal").required().label("visitType"),
-        companyName: Joi.string().max(200).optional().allow("").label("companyName"),
         firstName: Joi.string().max(100).required().label("firstName"),
-        lastName: Joi.string().max(100).optional().allow("").label("lastName"),
         phoneNo: Joi.string()
             .pattern(/^(?:\+91[-\s]?)?(?:0)?([6-9]\d{9})$/)
             .required()
@@ -33,34 +20,60 @@ module.exports = class RequestBodyValidator {
             .messages({
                 "string.pattern.base": "phoneNo must be a valid phone number",
             }),
-        governmentId: Joi.string()
-            .trim()
-            .pattern(/^[A-Z0-9]+$/)
-            .required()
-            .label("governmentId"),
-        visitDuration: Joi.string()
-            .pattern(/^(?:[1-9]|[1-9][0-9]|[12][0-9]{2}|3[0-5][0-9]|36[0-5])$/) // 1–365
-            .required()
-            .label("visitDuration")
-            .messages({
-                "string.pattern.base": "visitDuration must be a number between 1 and 365",
-            }),
         visitPurpose: Joi.string().max(500).required().label("visitPurpose"),
-        department: Joi.string().max(100).required().label("department"),
-        personToMeet: Joi.string().max(100).optional().label("personToMeet"),
-        officeId: Joi.number().integer().optional().label("officeId"),
         registerdBy: Joi.string().valid("self", "employee").required().label("registerdBy"),
+        
+        // Optional fields - can be sent or not
+        lastName: Joi.string().max(100).optional().allow("", null).label("lastName"),
+        governmentId: Joi.string()
+            .max(100)
+            .optional()
+            .allow("", null)
+            .label("governmentId"),
+        visitDuration: Joi.alternatives()
+            .try(
+                Joi.number().integer().min(1).max(365),
+                Joi.string().pattern(/^\d+$/)
+            )
+            .optional()
+            .allow("", null)
+            .label("visitDuration"),
+        department: Joi.string().max(100).optional().allow("", null).label("department"),
+        departmentOfVisit: Joi.string().max(100).optional().allow("", null).label("departmentOfVisit"),
+        personToMeet: Joi.string().max(100).optional().allow("", null).label("personToMeet"),
+        employeeCode: Joi.string().max(50).optional().allow("", null).label("employeeCode"),
+        officeId: Joi.number().integer().optional().allow(null).label("officeId"),
+        companyName: Joi.string().max(200).optional().allow("", null).label("companyName"),
+        
+        // Additional optional fields for future use
+        visitorSelfie: Joi.string().max(500).optional().allow("", null).label("visitorSelfie"),
+        visitCategory: Joi.string().max(100).optional().allow("", null).label("visitCategory"),
+        place: Joi.string().max(200).optional().allow("", null).label("place"),
+        meetingWithWhom: Joi.string().max(100).optional().allow("", null).label("meetingWithWhom"),
+        interviewType: Joi.string().max(50).optional().allow("", null).label("interviewType"),
+        employeeName: Joi.string().max(100).optional().allow("", null).label("employeeName"),
+        visitDays: Joi.alternatives()
+            .try(
+                Joi.number().integer().min(1).max(365),
+                Joi.string().pattern(/^\d+$/)
+            )
+            .optional()
+            .allow("", null)
+            .label("visitDays"),
+        visitSubPurpose: Joi.string().max(100).optional().allow("", null).label("visitSubPurpose"),
+        otherVisitPurpose: Joi.string().max(100).optional().allow("", null).label("otherVisitPurpose"),
+        
+        // Conditional field for employee registration
         registerdByEmployeeCode: Joi.string()
             .pattern(/^\d{1,10}$/)
             .when("registerdBy", {
                 is: "employee",
                 then: Joi.required().label("registerdByEmployeeCode"),
-                otherwise: Joi.forbidden(),
+                otherwise: Joi.optional().allow("", null),
             })
             .messages({
                 "string.pattern.base": "registerdByEmployeeCode must be a valid numeric code (up to 10 digits)",
                 "any.required": "registerdByEmployeeCode is required when registered by employee",
-                "any.unknown": "registerdByEmployeeCode is not allowed when registered by self",
             }),
     });
 

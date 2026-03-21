@@ -74,4 +74,22 @@ module.exports = class AdminService {
             }
         }
     };
+
+    getOffices = async () => {
+        try {
+            let response = await this.adminRepo.getOffices();
+            return {
+                success: true,
+                message: "Offices fetched successfully",
+                data: response,
+            };
+        } catch (err) {
+            this.centralLogger.error(err);
+            if (err instanceof this.error.ServiceError) {
+                return err.getJSONError();
+            } else {
+                return this.error.unexpectedError.getJSONError();
+            }
+        }
+    };
 };
