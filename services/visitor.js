@@ -245,6 +245,7 @@ module.exports = class VisitorService {
                         departmentOfVisit: visitorRequest.departmentOfVisit,
                         department: visitorRequest.department,
                         personToMeet: visitorRequest.personToMeet,
+                        numberOfVisitors: visitorRequest.numberOfVisitors,
                         visitPurpose: visitorRequest.visitPurpose,
                         visitDuration: visitorRequest.visitDuration,
                         isVerified: visitorRequest.isVerified,

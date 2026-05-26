@@ -115,6 +115,12 @@ module.exports = (sequelize, DataTypes) => {
             personToMeet: {
                 type: DataTypes.STRING,
             },
+            numberOfVisitors: {
+                type: DataTypes.INTEGER,
+                allowNull: true,
+                comment: "Number of visitors in the group",
+                defaultValue: 1,
+            },
             status: {
                 type: DataTypes.STRING,
                 allowNull: false,

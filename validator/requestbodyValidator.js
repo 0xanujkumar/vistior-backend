@@ -9,7 +9,6 @@ module.exports = class RequestBodyValidator {
     });
 
     static visitorRequestSchema = Joi.object({
-        // Required fields
         visitorType: Joi.string().valid("internal", "external").required().label("visitorType"),
         visitType: Joi.string().valid("business", "personal").required().label("visitType"),
         firstName: Joi.string().max(100).required().label("firstName"),
@@ -41,6 +40,14 @@ module.exports = class RequestBodyValidator {
         department: Joi.string().max(100).optional().allow("", null).label("department"),
         departmentOfVisit: Joi.string().max(100).optional().allow("", null).label("departmentOfVisit"),
         personToMeet: Joi.string().max(100).optional().allow("", null).label("personToMeet"),
+        numberOfVisitors: Joi.alternatives()
+            .try(
+                Joi.number().integer().min(1).max(100),
+                Joi.string().pattern(/^\d+$/)
+            )
+            .optional()
+            .allow("", null)
+            .label("numberOfVisitors"),
         employeeCode: Joi.string().max(50).optional().allow("", null).label("employeeCode"),
         officeId: Joi.number().integer().optional().allow(null).label("officeId"),
         companyName: Joi.string().max(200).optional().allow("", null).label("companyName"),
